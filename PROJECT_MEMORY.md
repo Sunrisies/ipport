@@ -66,7 +66,7 @@
   - 500：扫描互斥锁中毒，或 `scanner::scan` 返回错误；错误体为 `{"error": "..."}`。
   - 200：正常响应。
 - 响应统一 `Connection: close`、`Cache-Control: no-store`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`；仅 HTML 响应附加 CSP（禁止外部资源，允许内联脚本与样式）。
-- 退出契约：`ctrlc` 安装失败返回错误；收到中断后置位标志、停止 accept、关闭队列并等待所有工作线程结束；工作线程 panic 时返回错误。
+- 退出契约：`ctrlc` 安装失败返回错误；收到中断后置位标志、停止 accept、关闭队列并等待所有工作线程结束。release profile 配置 `panic = "abort"`（`Cargo.toml:27`），worker panic 会直接终止进程；仅在 unwind 构建中，worker panic 才会使 `join` 返回错误并由 `serve` 向上返回（`src/web.rs:82-87`）。
 
 ## 构建与测试命令
 
@@ -90,7 +90,7 @@ cargo run -- list --all --json
 cargo run -- web --bind 127.0.0.1:8787
 ```
 
-测试组织：`src/scanner.rs` 内含筛选逻辑单元测试；`tests/cli.rs` 验证二进制 JSON 输出与非法参数；`tests/native_scan.rs` 验证真实 Socket 采集、进程归属、`--all` 与 IPv6 展示；`tests/web.rs` 启动真实服务验证 API 与 400 响应。CI 在 macOS 与 Windows 上执行上述四条 Cargo 命令。
+测试组织：`src/scanner.rs` 内含筛选逻辑单元测试；`tests/cli.rs` 验证二进制 JSON 输出与非法参数；`tests/native_scan.rs` 验证真实 Socket 采集、进程归属、`--all` 与 IPv6 展示；`tests/web.rs` 启动真实服务验证 API 与 400 响应。CI 在 macOS 与 Windows 上仅执行上述四条 Cargo 命令（`cargo fmt --all -- --check`、`cargo clippy --all-targets --locked -- -D warnings`、`cargo test --locked`、`cargo build --release --locked`），不执行 `cargo install` 或运行示例。
 
 ## 开发协议
 

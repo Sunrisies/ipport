@@ -26,7 +26,7 @@
 
 ## 常用命令
 
-在仓库根目录执行。本地 `~/.cargo/config.toml` 可能把 crates-io 替换为 rsproxy；如 rsproxy 返回 504，可临时用 `CARGO_SOURCE_CRATES_IO_REPLACE_WITH=ustc` 重试同一命令。
+在仓库根目录执行。
 
 ```sh
 cargo fmt --all -- --check
